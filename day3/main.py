@@ -1,5 +1,5 @@
-# INPUT_FILE="test_input.txt"
-INPUT_FILE="input.txt"
+INPUT_FILE="test_input.txt"
+# INPUT_FILE="input.txt"
 
 forest = []
 with open(INPUT_FILE) as file:
@@ -35,8 +35,8 @@ for i in range(len(forest)):
         column = forest[i][j]
         if column == "#":
             corners.append(j)
+            corners_in_rows_positions.append((j, i)) # this is for part 2
     ans += countSquares(corners, i)
-    corners_in_rows_positions.append(corners) # this is for part 2
 
 print(f"Part 1: {ans}")
 #part 1 time O(n*m+p) space O(n*m)
@@ -52,40 +52,31 @@ def canCount(x, y, dx, dy):
         and 0 <= new_y < HEIGHT
         and forest[new_y][new_x] == "#")  #In python -1 seems overflow and return true, added 0 for boundary check
 
-unique = set() #positions can duplicate
+ans = 0
 
-for primaryRow in range(len(corners_in_rows_positions) - 1): #last row is not necessary to check
-    for primaryCol in range(len(corners_in_rows_positions[primaryRow])):
-        primaryColumnPosition = corners_in_rows_positions[primaryRow][primaryCol]
-        #Incepcja for for for for lol
-        for forwardRow in range(primaryRow + 1, len(corners_in_rows_positions)):
-            for forwardCol in range(len(corners_in_rows_positions[forwardRow])):
-                forwardColumnPosition = corners_in_rows_positions[forwardRow][forwardCol]
+for i in range(len(corners_in_rows_positions)):
+    point = corners_in_rows_positions[i]
+    x1 = point[0]
+    y1 = point[1]
 
-                x1 = primaryColumnPosition
-                y1 = primaryRow
+    for j in range(i + 1, len(corners_in_rows_positions)):
+        point2 = corners_in_rows_positions[j]
+        x2 = point2[0]
+        y2 = point2[1]
 
-                x2 = forwardColumnPosition
-                y2 = forwardRow
+        dx = x2 - x1
+        dy = y2 - y1
 
-                dx = x2 - x1
-                dy = y2 - y1
+        if dx < 0 or dy <= 0: #rotate only down (dy negative) and right (dx >= 0)
+            continue
 
-                square = [
-                    (x1, y1),
-                    (x2, y2),
-                ]
-                # Clockwise rotation (x, y) is (-y, x) | counter clockwise (x, y) is (y, -x)
-                if canCount(x1, y1, -dy, dx) and canCount(x2, y2, -dy, dx):
-                    unique.add(tuple(
-                        sorted([square[0], square[1], (x1 - dy, y1 + dx), (x2 - dy, y2 + dx)])
-                    ))
-                if canCount(x1, y1, dy, -dx) and canCount(x2, y2, dy, -dx):
-                    unique.add(tuple(
-                        sorted([square[0], square[1], (x1 + dy, y1 - dx), (x2 + dy, y2 - dx)])
-                    ))
+        # Clockwise rotation (x, y) is (-y, x)
+        if canCount(x1, y1, -dy, dx) and canCount(x2, y2, -dy, dx):
+            ans += 1
 
 
-print(f"Part 2: {len(unique)}")
+
+
+print(f"Part 2: {ans}")
 
 #Time complexity probably something like O(n^2), space O(n*m + a) (a is answer)
